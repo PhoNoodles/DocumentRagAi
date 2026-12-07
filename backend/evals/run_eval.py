@@ -293,6 +293,7 @@ def run_test_case(
 
     else:
         retrieval_passed = None
+        retrieval_recall = None 
         answer_passed = None
         answer_score = None
         matched_keywords = []
