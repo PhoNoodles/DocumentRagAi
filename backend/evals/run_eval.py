@@ -238,7 +238,7 @@ def run_test_case(
 
     rag_result = ask_question(
         question=question,
-        document_id=[document_id],
+        document_ids=[document_id],
         include_debug=True,
     )
 
@@ -410,6 +410,17 @@ def print_summary(
         for result in successful_results
         if result["answerable"]
     ]
+    recall_scores = [
+    result["retrieval_recall"]
+    for result in answerable_results
+    if result["retrieval_recall"] is not None
+]
+
+    mean_recall = (
+        sum(recall_scores) / len(recall_scores)
+        if recall_scores
+        else None
+    )
 
     unanswerable_results = [
         result
@@ -483,6 +494,11 @@ def print_summary(
         f"{len(answerable_results)} "
         f"({retrieval_score:.1f}%)"
     )
+    if mean_recall is not None:
+        print(
+            f"Mean Retrieval Recall: "
+            f"{mean_recall:.1%}"
+        )
 
     print(
         f"Answer keyword accuracy: "
