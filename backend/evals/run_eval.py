@@ -118,6 +118,19 @@ def check_retrieval(
 
     return False
 
+def calculate_recall(
+    expected_pages: list[int],
+    retrieved_pages: list[int],
+) -> float:
+
+    expected = set(expected_pages)
+    retrieved = set(retrieved_pages)
+
+    if len(expected) == 0:
+        return 0.0
+
+    return len(expected & retrieved) / len(expected)
+
 def normalize_text(text: str) -> str:
     """
     Lowercase text and remove punctuation.
@@ -225,7 +238,7 @@ def run_test_case(
 
     rag_result = ask_question(
         question=question,
-        document_id=document_id,
+        document_id=[document_id],
         include_debug=True,
     )
 
@@ -258,8 +271,14 @@ def run_test_case(
                 expected_pages=expected_pages,
                 retrieved_pages=retrieved_pages,
             )
+
+            retrieval_recall = calculate_recall(
+                expected_pages=expected_pages,
+                retrieved_pages=retrieved_pages,
+            )
         else:
             retrieval_passed = None
+            retrieval_recall = None
 
         (
             answer_passed,
@@ -299,6 +318,7 @@ def run_test_case(
         "sources": sources,
         "retrieved_chunks": retrieved_chunks,
         "retrieval_passed": retrieval_passed,
+        "retrieval_recall": retrieval_recall,
         "answer_passed": answer_passed,
         "answer_score": answer_score,
         "matched_keywords": matched_keywords,
@@ -358,6 +378,11 @@ def print_test_result(
         print(
             f"Refusal passed: "
             f"{result['refusal_passed']}"
+        )
+    if result["retrieval_recall"] is not None:
+        print(
+            f"Retrieval Recall: "
+            f"{result['retrieval_recall']:.1%}"
         )
 
     print(
@@ -513,6 +538,8 @@ def save_results(
         )
 
     return output_path
+
+
 
 
 def run_evaluation() -> None:
